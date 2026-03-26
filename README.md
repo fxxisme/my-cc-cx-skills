@@ -59,6 +59,12 @@ $CODEX_HOME/skills/session-handoff/
 3. 按该 skill 的 README 完成项目内初始化
 4. 按该 skill 提供的命令或提示词使用
 
+## 使用偏好
+
+- `Codex` 更适合自然语言触发，例如“保存当前会话”“继续上次”
+- `Claude Code` 更适合通过 `/project:*` 命令列表发现和选择入口
+- 同一个 skill 可以同时支持这两种用法
+
 ## Skill 说明入口
 
 - [session-handoff](./skills/session-handoff/README.md)

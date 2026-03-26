@@ -34,8 +34,9 @@ Rules:
 
 - One project has many topics.
 - One topic has one `current.md`.
-- `current.md` is the only default resume source.
+- `current.md` is the only resume source.
 - `history/` is for audit and fallback, not default loading.
+- `active_topic` may record the most recently saved topic, but it must not be used as implicit resume target.
 
 `index.json` shape:
 
@@ -83,8 +84,11 @@ Constraints:
 
 When the user asks to save or hand off a session:
 
-1. Determine the topic. If omitted, use the active topic from `.ai-context/index.json` if available.
-2. Ensure these paths exist:
+1. Determine the topic.
+2. If the user specified a topic name, use it.
+3. If the user did not specify a topic, infer a concise topic slug from the user's current task description.
+4. The inferred name should be short, stable, and human-recognizable.
+5. Ensure these paths exist:
 
 ```text
 .ai-context/
@@ -93,14 +97,14 @@ When the user asks to save or hand off a session:
 .ai-context/sessions/<topic>/history/
 ```
 
-3. Produce a compact summary with the required sections.
-4. Overwrite:
+6. Produce a compact summary with the required sections.
+7. Overwrite:
 
 ```text
 .ai-context/sessions/<topic>/current.md
 ```
 
-5. Write the same summary to:
+8. Write the same summary to:
 
 ```text
 .ai-context/sessions/<topic>/history/<timestamp>.md
@@ -112,24 +116,31 @@ Timestamp format:
 YYYY-MM-DDTHH-mm-ssZ
 ```
 
-6. Update `.ai-context/index.json`:
+9. Update `.ai-context/index.json`:
 
 - set `active_topic`
 - upsert `topics[topic]`
 - store `title`, `status`, `updated_at`, `current_path`, `last_history_path`, `goal`, `next`
 
-7. Keep only the latest 10 history files for that topic unless the user asks otherwise.
-8. If `.gitignore` exists and does not already contain `.ai-context/`, append it unless the user explicitly wants these files committed.
+10. Keep only the latest 10 history files for that topic unless the user asks otherwise.
+11. If `.gitignore` exists and does not already contain `.ai-context/`, append it unless the user explicitly wants these files committed.
+
+For first-time setup:
+
+- if `.ai-context/index.json` does not exist, create it
+- do not require an explicit "start" step before saving
 
 ## Resume Workflow
 
 When the user asks to continue a topic:
 
-1. Read only `.ai-context/sessions/<topic>/current.md`.
-2. If no topic is provided, use `active_topic` from `.ai-context/index.json`.
-3. Use `history/` only if current information is clearly insufficient.
-4. Present the resumed context in a compact form.
-5. Ask at most one clarification question if the next action is still ambiguous.
+1. A topic name is required.
+2. Do not implicitly resume from `active_topic`.
+3. Read only `.ai-context/sessions/<topic>/current.md`.
+4. If that topic does not exist, tell the user it was not found and treat the conversation as a new session unless the user chooses another name.
+5. Use `history/` only if current information is clearly insufficient.
+6. Present the resumed context in a compact form.
+7. Ask at most one clarification question if the next action is still ambiguous.
 
 ## Topic Discipline
 
@@ -147,14 +158,20 @@ When the user asks to continue a topic:
 
 ## Example Prompting
 
-Save current topic:
+Natural save:
 
 ```text
-请按 session-handoff skill 总结当前会话，直接更新 .ai-context 下当前 topic 的 current.md、history 和 index.json。
+保存当前会话。
 ```
 
-Resume a topic:
+Save with explicit name:
 
 ```text
-请按 session-handoff skill 读取 auth-refactor 的 current.md，并继续工作。
+保存当前会话，名称：homepage-bugfix
+```
+
+Natural resume with explicit name:
+
+```text
+恢复会话：homepage-bugfix
 ```

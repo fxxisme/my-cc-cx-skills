@@ -10,8 +10,8 @@
 ## 能力
 
 - 按项目隔离：每个项目根目录使用自己的 `.ai-context/`
-- 按 topic 隔离：同一项目下可并行维护多个任务上下文
-- 默认恢复只读 `current.md`
+- 按名称隔离：同一项目下可并行维护多个会话
+- 恢复只读指定名称对应的 `current.md`
 - 通过滚动 `history/` 控制摘要增长
 - 不依赖额外 CLI，由 Claude Code / Codex 直接创建和维护这些文件
 
@@ -21,10 +21,10 @@
 .ai-context/
   index.json
   sessions/
-    auth-refactor/
+    homepage-bugfix/
       current.md
       history/
-    payment-bugfix/
+    payment-timeout/
       current.md
       history/
 ```
@@ -69,6 +69,11 @@ list.md
 status.md
 ```
 
+说明：
+
+- `Claude Code` 的优势是可以通过命令列表直接看到 `/project:handoff`、`/project:resume`
+- 如果你记不住命令名，直接输入 `/project:` 看列表即可
+
 ## 项目初始化
 
 第一次在项目中使用时，建立：
@@ -90,51 +95,87 @@ status.md
 - `templates/context/current.md`
 - `templates/context/index.json`
 
-## 使用
+## 推荐实际用法
 
-### 开始一个 topic
+### 核心原则
 
-Claude Code：
+- 开始时默认就是新会话，不要求先触发 skill
+- 结束时再执行一次保存
+- 保存时可以显式给名称；不给就自动生成一个简短名称
+- 恢复时必须显式给名称
+- 名称匹配不上，就按新会话处理，不默认恢复旧记录
+
+### 开始一个新会话
+
+开始时你正常工作即可，不需要先说 skill，也不需要先创建记录。
+
+例如你可以直接说：
 
 ```text
-/project:start auth-refactor 拆分认证与会话逻辑，并补 refresh token 测试
+首页按钮点击失效，帮我定位并修复。
 ```
+
+### 会话结束前保存
 
 Codex：
 
 ```text
-请按 session-handoff skill 开始一个新 topic：auth-refactor。目标是拆分认证与会话逻辑，并补 refresh token 测试。
+保存当前会话。
 ```
 
-### handoff
+或：
+
+```text
+保存当前会话，名称：homepage-bugfix
+```
 
 Claude Code：
 
 ```text
-/project:handoff auth-refactor
+/project:handoff
 ```
+
+或：
+
+```text
+/project:handoff homepage-bugfix
+```
+
+保存规则：
+
+- 给了名称：就用这个名称保存
+- 没给名称：根据本次任务内容自动总结一个简短名称
+- 保存后把这个名称写进 `.ai-context/index.json`
+
+### 下次回来恢复
 
 Codex：
 
 ```text
-请按 session-handoff skill 总结当前 topic auth-refactor，并直接更新 .ai-context 下的 current.md、history 和 index.json。
+恢复会话：homepage-bugfix
 ```
 
-### resume
+或：
+
+```text
+恢复会话：homepage-bugfix
+这次重点看按钮点击失效。
+```
 
 Claude Code：
 
 ```text
-/project:resume auth-refactor
+/project:resume homepage-bugfix
 ```
 
-Codex：
+恢复规则：
 
-```text
-请按 session-handoff skill 读取 auth-refactor 的 current.md，并继续工作。
-```
+- 必须显式给名称
+- 只按这个名称去找对应会话
+- 如果找不到，明确提示“未找到该会话，按新会话处理”
+- 不默认恢复 `active_topic`
 
-### list
+### 查看项目里都有哪些会话
 
 Claude Code：
 
@@ -145,21 +186,61 @@ Claude Code：
 Codex：
 
 ```text
-请读取 .ai-context/index.json，列出当前项目已有的 topics，并标出 active topic。
+列出这个项目里已经保存的会话名称。
 ```
 
-### status
+### 查看某个会话状态
 
 Claude Code：
 
 ```text
-/project:status
+/project:status homepage-bugfix
 ```
 
 Codex：
 
 ```text
-请读取当前 active topic 的 current.md，给我一个简短状态摘要。
+给我一个指定会话的简短状态摘要：homepage-bugfix
+```
+
+## Codex 最小流程
+
+结束前：
+
+```text
+保存当前会话。
+```
+
+或：
+
+```text
+保存当前会话，名称：homepage-bugfix
+```
+
+下次恢复：
+
+```text
+恢复会话：homepage-bugfix
+```
+
+## Claude Code 最小流程
+
+结束前：
+
+```text
+/project:handoff
+```
+
+或：
+
+```text
+/project:handoff homepage-bugfix
+```
+
+下次恢复：
+
+```text
+/project:resume homepage-bugfix
 ```
 
 ## 文件格式
@@ -168,34 +249,33 @@ Codex：
 
 ```md
 ---
-topic: "auth-refactor"
-title: "Auth Refactor"
+topic: "homepage-bugfix"
+title: "Homepage Bugfix"
 status: "active"
 updated_at: "2026-03-26T00:00:00Z"
 ---
 
 ## Goal
-拆分认证与会话逻辑，并补 refresh token 测试
+修复首页列表重复渲染和按钮点击失效
 
 ## Done
-- 已抽出 token service
-- 登录 API 已切到新 service
+- 已确认列表重复渲染来自重复订阅
 
 ## Decisions
-- Redis 继续作为 session 存储
+- 按现有事件流方案修复，不重构页面结构
 
 ## Files
-- src/auth/token-service.ts
-- src/api/login.ts
+- src/pages/home.tsx
+- src/components/home-list.tsx
 
 ## Next
-- 先补 refresh token rotation 集成测试
+- 继续检查按钮点击事件为什么丢失
 
 ## Risks
-- 旧登录逻辑还有 2 处调用未迁移
+- 可能还存在旧状态同步逻辑残留
 
 ## Notes
-- 当前 topic 还未验证 Redis key 兼容性
+- 当前会话未覆盖移动端点击路径
 ```
 
 `index.json` 参考结构：
@@ -203,17 +283,17 @@ updated_at: "2026-03-26T00:00:00Z"
 ```json
 {
   "version": 1,
-  "active_topic": "auth-refactor",
+  "active_topic": "homepage-bugfix",
   "topics": {
-    "auth-refactor": {
-      "title": "Auth Refactor",
+    "homepage-bugfix": {
+      "title": "Homepage Bugfix",
       "status": "active",
       "updated_at": "2026-03-26T00:00:00Z",
-      "current_path": ".ai-context/sessions/auth-refactor/current.md",
-      "last_history_path": ".ai-context/sessions/auth-refactor/history/2026-03-26T00-00-00Z.md",
-      "goal": "拆分认证与会话逻辑，并补 refresh token 测试",
+      "current_path": ".ai-context/sessions/homepage-bugfix/current.md",
+      "last_history_path": ".ai-context/sessions/homepage-bugfix/history/2026-03-26T00-00-00Z.md",
+      "goal": "修复首页列表重复渲染和按钮点击失效",
       "next": [
-        "先补 refresh token rotation 集成测试"
+        "继续检查按钮点击事件为什么丢失"
       ]
     }
   }
@@ -227,6 +307,9 @@ updated_at: "2026-03-26T00:00:00Z"
 - 不会自动监听项目打开/关闭
 - 不会自动检测上下文是否将满
 - 不会自动执行 handoff
+- 开始时不会自动恢复任何旧会话
+- 恢复时必须显式提供名称
+- 找不到名称时，应按新会话处理
 
 它的定位是：
 
