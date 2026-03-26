@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "active_topic": "auth-refactor",
+  "topics": {
+    "auth-refactor": {
+      "title": "Auth Refactor",
+      "status": "active",
+      "updated_at": "2026-03-26T00:00:00Z",
+      "current_path": ".ai-context/sessions/auth-refactor/current.md",
+      "last_history_path": ".ai-context/sessions/auth-refactor/history/2026-03-26T00-00-00Z.md",
+      "goal": "拆分认证与会话逻辑，并补 refresh token 测试",
+      "next": [
+        "先补 refresh token rotation 集成测试"
+      ]
+    }
+  }
+}
