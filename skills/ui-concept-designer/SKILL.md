@@ -12,7 +12,7 @@ Produce a high-quality interactive UI concept, not production application code. 
 ## Core Contract
 
 - Do not assume or require a specific stack, CSS framework, component library, or design system.
-- Prefer the simplest previewable artifact that can express the idea well, usually a standalone HTML file with embedded CSS and JavaScript.
+- Prefer the simplest previewable artifact that can express the idea well. Default to `index.html` with embedded CSS and JavaScript that can be opened directly.
 - Default to a clickable demo, not a static mockup. Include lightweight interactions that demonstrate the intended workflow.
 - Use React, Vue, Vite, Next, Nuxt, Tailwind, component libraries, canvas, or SVG only when they help express the concept faster or more accurately.
 - Do not present prototype code as production-ready code unless the user explicitly asks for production implementation.
@@ -25,7 +25,7 @@ Produce a high-quality interactive UI concept, not production application code. 
 
 1. Extract the product goal, primary users, domain, main workflow, required content, and any constraints from the user's request.
 2. If key information is missing, make conservative assumptions and state them briefly. Ask a question only when the visual direction would be risky or impossible without it.
-3. Generate 2-3 concise visual directions when the user has not already chosen a style. Recommend one direction and explain why.
+3. Internally compare 2-3 visual directions when the user has not already chosen a style, then implement the strongest one directly. Do not output the alternatives or explain the recommendation unless the user explicitly asks.
 4. Create a preview artifact for the chosen direction with simple, business-relevant interactions.
 5. Self-check the artifact by reading the interaction code and, when feasible, opening/running it manually. Browser screenshots are optional, not required.
 6. Iterate once on obvious functional or layout issues before handing off.
@@ -35,7 +35,7 @@ Produce a high-quality interactive UI concept, not production application code. 
 
 Choose the least restrictive artifact that satisfies preview quality:
 
-- Standalone HTML: default for fast interactive concepts, dashboards, landing sections, forms, modals, mobile screens, and business workflows. Include embedded JavaScript for the demo interactions.
+- Standalone HTML: default for fast interactive concepts, dashboards, landing sections, forms, modals, mobile screens, and business workflows. Create `index.html` with embedded CSS and JavaScript for the demo interactions.
 - Small React/Vue project: use when component state, repeated complex views, or realistic interaction improves the concept more than plain HTML.
 - Canvas/SVG/Three.js: use only when the interface is inherently visual, spatial, animated, or game-like.
 - Image generation: use when custom bitmap visuals, product imagery, hero imagery, textures, or illustration are needed and cannot be represented well in code.
@@ -65,6 +65,7 @@ Use another location if the user specifies one.
 Include enough interaction for the user to understand how the UI behaves:
 
 - Provide clickable primary flows such as tab switching, filters, search, row selection, detail panels, drawers, modals, steppers, accordions, inline editing, toggles, or status transitions.
+- Treat primary controls as real demo controls, not decoration. Main buttons, filters, tabs, list rows, modal/drawer triggers, and form actions should be clickable and visibly update the UI. Hide or disable controls that cannot be meaningfully demonstrated.
 - Use small in-memory mock data where needed. Do not wire real APIs unless the user explicitly asks.
 - Make controls visibly respond to user actions: selected states, changed counts, filtered lists, active steps, submitted form feedback, or detail content updates.
 - Keep interactions deterministic and local to the prototype. Avoid complex app architecture, routing, persistence, authentication, or backend simulation unless needed to explain the concept.
