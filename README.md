@@ -13,6 +13,7 @@
 | Skill | 说明 |
 | --- | --- |
 | `session-handoff` | 为项目维护 `.ai-context/`，支持 topic 级会话交接与恢复 |
+| `ui-concept-designer` | 根据业务需求生成可预览的 UI 视觉原型，不绑定最终技术栈 |
 
 ## 通用目录结构
 
@@ -22,6 +23,9 @@ skills/
     README.md
     SKILL.md
     templates/
+  ui-concept-designer/
+    SKILL.md
+    agents/
 ```
 
 ## 通用安装
@@ -68,6 +72,7 @@ $CODEX_HOME/skills/session-handoff/
 ## Skill 说明入口
 
 - [session-handoff](./skills/session-handoff/README.md)
+- [ui-concept-designer](./skills/ui-concept-designer/SKILL.md)
 
 ## 上传到 GitHub
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "UI Concept Designer"
+  short_description: "Previewable UI concepts, stack-free."
+  default_prompt: "Use $ui-concept-designer to turn this product requirement into a polished, previewable UI concept without binding it to the final project stack."
