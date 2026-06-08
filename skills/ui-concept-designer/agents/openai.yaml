@@ -1,4 +1,4 @@
 interface:
   display_name: "UI Concept Designer"
   short_description: "Interactive UI demos, stack-free."
-  default_prompt: "Use $ui-concept-designer to turn this product requirement into a polished, lightly interactive UI demo without binding it to the final project stack."
+  default_prompt: "Use $ui-concept-designer to turn this product requirement into a polished, lightly interactive UI page demo without design notes or style explanations."

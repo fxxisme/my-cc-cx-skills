@@ -1,6 +1,6 @@
 ---
 name: ui-concept-designer
-description: Create polished, previewable, lightly interactive UI concept prototypes from product, business, or feature requirements without binding the result to a production tech stack. Use when the user wants attractive UI directions, clickable demos, simple interaction showcases, static HTML previews with JavaScript, disposable React/Vue prototypes, or a design concept that a later agent will adapt to an existing project's style and components.
+description: Create polished, previewable, lightly interactive UI concept prototypes from product, business, or feature requirements without binding the result to a production tech stack. Use when the user wants attractive UI directions, clickable demos, simple interaction showcases, static HTML previews with JavaScript, disposable React/Vue prototypes, or a pure UI page demo without design rationale, style explanation, recommendation text, or side annotations.
 ---
 
 # UI Concept Designer
@@ -18,6 +18,8 @@ Produce a high-quality interactive UI concept, not production application code. 
 - Do not present prototype code as production-ready code unless the user explicitly asks for production implementation.
 - Keep production migration separate: the prototype communicates visual direction; the target project decides final components, styling primitives, state management, routing, and data flow.
 - Avoid changing an existing app unless the user explicitly asks to implement the concept there.
+- Keep the generated page pure: it should look like the actual product UI, not a design review document.
+- Do not add visible design notes, rationale panels, recommendation sections, style descriptions, implementation guidance, or "how to use this prototype" text inside the page.
 
 ## Workflow
 
@@ -27,7 +29,7 @@ Produce a high-quality interactive UI concept, not production application code. 
 4. Create a preview artifact for the chosen direction with simple, business-relevant interactions.
 5. Self-check the artifact by reading the interaction code and, when feasible, opening/running it manually. Browser screenshots are optional, not required.
 6. Iterate once on obvious functional or layout issues before handing off.
-7. Deliver the preview path or URL plus a short interaction and visual intent note.
+7. Deliver only the preview path or URL and any essential open/run instruction. Do not include design rationale, UI style explanation, or migration suggestions unless the user explicitly asks.
 
 ## Artifact Selection
 
@@ -56,6 +58,7 @@ Use another location if the user specifies one.
 - Use visual assets when they are central to the concept. Avoid purely atmospheric images when the user needs to inspect the actual product, object, or workflow.
 - Avoid text overlap, clipped buttons, unreadable badges, and layout shifts caused by dynamic labels.
 - Avoid overusing a single color family, decorative blobs, generic gradients, and card-heavy layouts when they do not fit the product.
+- Put only product-facing text in the UI. Remove meta copy such as "design direction", "visual intent", "migration notes", "style guide", "recommendation", "prototype notes", or similar explanatory labels.
 
 ## Interaction Quality Bar
 
@@ -82,29 +85,11 @@ Before final delivery, do a lightweight self-check of the main interaction path.
 
 ## Handoff Shape
 
-Deliver concise implementation-neutral notes:
+Keep the final response minimal:
 
 ```md
 ## Preview
 - Path or URL:
-
-## Visual Intent
-- Layout:
-- Information hierarchy:
-- Color / typography / spacing:
-- Key interactions:
-
-## Interactions
-- Demo flow:
-- Clickable controls:
-- Mocked states:
-
-## Migration Notes
-- Preserve:
-- Rebuild with project-native components:
-- Prototype-only details to discard:
-
-## Validation
-- Checked:
-- Not checked:
 ```
+
+Mention validation only when something important could not be checked. Do not provide design advice, style descriptions, or migration notes unless requested.
