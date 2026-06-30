@@ -12,6 +12,7 @@
 
 | Skill | 说明 |
 | --- | --- |
+| `codex-planner` | Codex 只读分析代码库并输出方案，Claude Code 负责执行编辑 |
 | `session-handoff` | 为项目维护 `.ai-context/`，支持 topic 级会话交接与恢复 |
 | `ui-concept-designer` | 根据业务需求生成可预览的 UI 视觉原型，不绑定最终技术栈 |
 
@@ -19,6 +20,9 @@
 
 ```text
 skills/
+  codex-planner/
+    README.md
+    SKILL.md
   session-handoff/
     README.md
     SKILL.md
@@ -71,6 +75,7 @@ $CODEX_HOME/skills/session-handoff/
 
 ## Skill 说明入口
 
+- [codex-planner](./skills/codex-planner/README.md)
 - [session-handoff](./skills/session-handoff/README.md)
 - [ui-concept-designer](./skills/ui-concept-designer/SKILL.md)
 
